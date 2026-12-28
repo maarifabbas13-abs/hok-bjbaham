@@ -104,7 +104,7 @@ const DAFTAR_KASIR_CADANGAN = [
         }
       }
     });
-
+  }
   function getTodayLocalIso() {
     if (state.bootstrap && state.bootstrap.todayIso) return state.bootstrap.todayIso;
     const d = new Date();
