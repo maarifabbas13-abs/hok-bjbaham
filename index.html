@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEMBAR HANDOVER KASIR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="loadingBar" class="loading-bar"></div>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- HEADER UTAMA -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge">MG</div>
+        <div style="min-width:0">
+          <h1 id="headerTitle" class="brand-title">LEMBAR HANDOVER KASIR</h1>
+          <p id="headerSubtitle" class="brand-sub">Mie Gacoan Banjarbaru Landasan Ulin · BJBAHM</p>
+        </div>
+      </div>
+
+      <!-- Navigasi Desktop (3 Menu Utama — tanpa LOG_PARKIR) -->
+      <nav class="desktop-nav" aria-label="Menu Utama">
+        <button type="button" data-nav="handover" class="active">Handover Kasir</button>
+        <button type="button" data-nav="rekap">Rekap Harian</button>
+        <button type="button" data-nav="pantau">Pantau Manager</button>
+      </nav>
+
+      <div id="headerSessionArea" class="session-chip">
+        <button type="button" id="btnHeaderLogin" class="btn-ghost-light">Login Manager</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="main-wrap">
+
+    <!-- ================================================================ -->
+    <!-- MENU 1: HANDOVER KASIR                                           -->
+    <!-- ================================================================ -->
+    <section id="view-handover" class="view-section active">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">Handover Kasir</h2>
+          <p class="page-desc">Input transaksi per shift (HOK I s.d. HOK IV). Seluruh total, selisih, dan omzet net dihitung otomatis.</p>
+        </div>
+        <span id="hoKeyBadge" class="badge badge-empty num">KEY: —</span>
+      </div>
+
+      <div id="hoBootError" class="alert alert-danger hidden"></div>
+
+      <!-- Identitas & Shift -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Identitas &amp; Shift</h3>
+            <div class="card-sub">Pilih tanggal, shift, dan kasir bertugas</div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>Shift / HOK<span class="req">*</span></label>
+          <div id="hoShiftPills" class="shift-pills"></div>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="field">
+            <label for="hoTanggal">Tanggal<span class="req">*</span></label>
+            <input type="date" id="hoTanggal" required>
+          </div>
+          <div class="field">
+            <label for="hoWaktuShift">Waktu Shift</label>
+            <input type="text" id="hoWaktuShift" placeholder="Contoh: 07:00 - 15:00">
+          </div>
+          <div class="field">
+            <label for="hoKasirSelect">Pilih Kasir (Master)<span class="req">*</span></label>
+            <select id="hoKasirSelect">
+              <option value="">-- Pilih kasir --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-3 mt-12">
+          <div class="field">
+            <label for="hoNamaKasir">Nama Kasir<span class="req">*</span></label>
+            <input type="text" id="hoNamaKasir" placeholder="Nama lengkap kasir">
+          </div>
+          <div class="field">
+            <label for="hoNoIdKasir">No. ID Kasir POS<span class="req">*</span></label>
+            <input type="text" id="hoNoIdKasir" class="num" inputmode="numeric" placeholder="Contoh: 041256">
+          </div>
+          <div class="field">
+            <label for="hoNamaIdKasir">Nama ID POS</label>
+            <input type="text" id="hoNamaIdKasir" placeholder="Contoh: NORAN">
+          </div>
+        </div>
+
+        <div id="hoDuplicateBanner" class="alert alert-warn mt-12 hidden"></div>
+      </div>
+
+      <!-- Modal & Penyesuaian Nota -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Modal &amp; Penyesuaian Nota</h3>
+            <div class="card-sub">Modal tidak dikurangi otomatis saat ID kasir dipakai ulang; 5 penyesuaian nota ikut dikurangi otomatis.</div>
+          </div>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="field">
+            <label for="hoModal">Modal Awal (Rp)</label>
+            <input type="text" id="hoModal" class="input-money ho-enter" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="hoPemberiModal">Pemberi Modal</label>
+            <select id="hoPemberiModal">
+              <option value="">-- Pilih manager --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hoManagerPenerima">Manager Penerima</label>
+            <select id="hoManagerPenerima">
+              <option value="">-- Pilih manager --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mt-12" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+          <div class="field">
+            <label for="hoVoucher">Voucher</label>
+            <input type="text" id="hoVoucher" class="input-money ho-enter" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="hoCompliment">Compliment</label>
+            <input type="text" id="hoCompliment" class="input-money ho-enter" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="hoReservasi">Reservasi</label>
+            <input type="text" id="hoReservasi" class="input-money ho-enter" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="hoSalahInput">Salah Input</label>
+            <input type="text" id="hoSalahInput" class="input-money ho-enter" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="hoPembatalanVoid">Pembatalan / Void</label>
+            <input type="text" id="hoPembatalanVoid" class="input-money ho-enter" inputmode="numeric" placeholder="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Kanal POS vs Aktual -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">8 Kanal Pembayaran (POS vs Aktual)</h3>
+            <div class="card-sub">Tekan Enter untuk loncat cepat ke kolom berikutnya. Nilai kurang tampil negatif (merah).</div>
+          </div>
+          <div class="btn-row">
+            <input type="file" id="hoAiFotoInput" accept="image/*" multiple class="hidden">
+            <button type="button" id="btnAiScanStruk" class="btn btn-warn btn-sm">Cek Struk AI</button>
+          </div>
+        </div>
+        <div id="hoAiStatusBar" class="alert alert-info hidden"></div>
+
+        <div class="channel-head">
+          <div>Kanal</div>
+          <div class="r">POS (Sistem)</div>
+          <div class="r">Aktual / Fisik</div>
+          <div class="r">Selisih</div>
+        </div>
+        <div id="hoChannelsWrap" class="channel-list"></div>
+
+        <div class="kpi-grid mt-12">
+          <div class="kpi">
+            <div class="kpi-label">Non-Cash POS</div>
+            <div id="kpiNonCashPos" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Non-Cash Aktual</div>
+            <div id="kpiNonCashAktual" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total POS</div>
+            <div id="kpiTotalPos" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total Aktual</div>
+            <div id="kpiTotalAktual" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi highlight">
+            <div class="kpi-label">Omzet Net (÷ 1,1)</div>
+            <div id="kpiOmzetNet" class="kpi-val num">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-3 mt-12">
+          <div class="kpi">
+            <div class="kpi-label">Selisih Cash</div>
+            <div id="kpiSelisihCash" class="kpi-val num zero">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Selisih Non-Cash</div>
+            <div id="kpiSelisihNonCash" class="kpi-val num zero">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total Selisih / Surplus</div>
+            <div id="kpiSurplus" class="kpi-val num zero">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bukti Foto & Catatan -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Bukti Foto &amp; Catatan</h3>
+            <div class="card-sub">Foto otomatis dikompresi (maks. 1280px, JPEG 0.75) sebelum diunggah ke Google Drive.</div>
+          </div>
+        </div>
+
+        <div class="upload-zone">
+          <input type="file" id="hoFotoInput" accept="image/*" multiple>
+          <button type="button" id="btnPickFoto" class="btn btn-outline btn-sm">Pilih / Ambil Foto Bukti</button>
+          <div class="hint mt-8">Maksimal 10 foto per unggahan (struk turun kasir, setoran, EDC/QRIS).</div>
+          <div id="hoFotoThumbs" class="thumb-grid"></div>
+        </div>
+
+        <div id="hoSelisihWarn" class="alert alert-danger mt-12 hidden">
+          <strong>Selisih janggal terdeteksi (minus atau > Rp 20.000).</strong> Wajib isi <strong>Catatan Handover</strong> sebelum menyimpan.
+        </div>
+
+        <div class="field mt-12">
+          <label for="hoCatatan">Catatan Handover</label>
+          <textarea id="hoCatatan" placeholder="Catatan tambahan shift, kendala mesin EDC/QRIS, atau penjelasan selisih..."></textarea>
+        </div>
+
+        <div class="field mt-12">
+          <label for="hoAlasanOverwrite">Alasan (wajib bila mengoreksi data yang sudah ada)</label>
+          <input type="text" id="hoAlasanOverwrite" placeholder="Contoh: Koreksi nominal EDC setelah cek settlement">
+        </div>
+      </div>
+
+      <!-- Hasil Simpan & Aksi -->
+      <div id="hoResultBox" class="alert alert-success hidden"></div>
+
+      <div class="card">
+        <div class="btn-row">
+          <button type="button" id="btnSaveHandover" class="btn btn-primary" style="flex:1 1 200px;">Simpan Handover</button>
+          <button type="button" id="btnExportPdf" class="btn btn-outline" disabled>Ekspor PDF</button>
+          <button type="button" id="btnShowSummary" class="btn btn-outline">Ringkasan WA</button>
+          <button type="button" id="btnResetHandover" class="btn btn-outline">Reset Form</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MENU 2: REKAP HARIAN                                             -->
+    <!-- ================================================================ -->
+    <section id="view-rekap" class="view-section">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">Rekap Harian</h2>
+          <p class="page-desc">Kelola setoran bank, cicilan setoran, pendapatan lain-lain, dan reservasi harian.</p>
+        </div>
+      </div>
+
+      <div id="rekapAuthGate" class="card login-box">
+        <h3 class="card-title">Akses Manager Diperlukan</h3>
+        <p class="card-sub mt-8">Silakan login menggunakan ID Manager dan PIN 6 digit untuk mengisi atau mengubah Rekap Harian.</p>
+        <button type="button" class="btn btn-primary btn-block mt-12" data-open-login="rekap">Login Manager</button>
+      </div>
+
+      <div id="rekapContent" class="hidden">
+        <div class="card">
+          <div class="grid grid-2" style="align-items:end;">
+            <div class="field">
+              <label for="rekapTanggal">Tanggal Rekap<span class="req">*</span></label>
+              <input type="date" id="rekapTanggal">
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btnLoadRekap" class="btn btn-outline">Muat Data Tanggal Ini</button>
+            </div>
+          </div>
+          <div id="rekapKeyInfo" class="small text-muted mt-8 num">KEY_HARIAN: —</div>
+        </div>
+
+        <div class="grid grid-4" style="margin-bottom:14px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Omzet (Shift Aktif)</div>
+            <div id="rkTotalOmzet" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Omzet Net (÷ 1,1)</div>
+            <div id="rkOmzetNet" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Setoran Bank</div>
+            <div id="rkSetoranBank" class="kpi-val num">Rp 0</div>
+            <div class="small text-muted">Omzet Cash + Lain-lain</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">On Hand Omzet</div>
+            <div id="rkOnHandOmzet" class="kpi-val num">Rp 0</div>
+            <div class="small text-muted">Setoran Bank − Cicilan</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Input Rekap Harian</h3>
+              <div class="card-sub">Data disimpan ke tab REKAP_HARIAN berbasis KEY_HARIAN dan dicatat ke LOG_AUDIT.</div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="rkCicilanSetoran">Cicilan Setoran (Rp)</label>
+              <input type="text" id="rkCicilanSetoran" class="input-money" inputmode="numeric" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="rkPendapatanParkir">Pendapatan Parkir (Rp) <span class="hint">(opsional)</span></label>
+              <input type="text" id="rkPendapatanParkir" class="input-money" inputmode="numeric" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="rkPendapatanLain2">Pendapatan Lain-lain (Rp)</label>
+              <input type="text" id="rkPendapatanLain2" class="input-money" inputmode="numeric" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="rkReservasi">Reservasi (Rp)</label>
+              <input type="text" id="rkReservasi" class="input-money" inputmode="numeric" placeholder="0">
+            </div>
+          </div>
+
+          <div class="field mt-12">
+            <label for="rkCatatan">Catatan Rekap</label>
+            <textarea id="rkCatatan" placeholder="Catatan setoran bank atau informasi tambahan harian..."></textarea>
+          </div>
+
+          <div class="field mt-12">
+            <label for="rkAlasan">Alasan Perubahan (opsional)</label>
+            <input type="text" id="rkAlasan" placeholder="Contoh: Update setoran bank gelombang ke-2">
+          </div>
+
+          <div id="rkMetaInfo" class="small text-muted mt-8"></div>
+
+          <div class="btn-row mt-12">
+            <button type="button" id="btnSaveRekap" class="btn btn-primary" style="flex:1 1 200px;">Simpan Rekap Harian</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MENU 3: PANTAU MANAGER                                           -->
+    <!-- ================================================================ -->
+    <section id="view-pantau" class="view-section">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">Pantau Manager</h2>
+          <p class="page-desc">Status 4 shift, approval/koreksi dengan alasan wajib, dan ringkasan harian.</p>
+        </div>
+      </div>
+
+      <!-- Form Login PIN Manager -->
+      <div id="pmLoginWrap" class="card login-box">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Login Manager</h3>
+            <div class="card-sub">Gunakan ID Manager &amp; PIN 6 digit (maks. 5× salah → terkunci sementara).</div>
+          </div>
+        </div>
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginManagerSelect">Manager<span class="req">*</span></label>
+            <select id="loginManagerSelect" required>
+              <option value="">-- Pilih Manager --</option>
+            </select>
+          </div>
+          <div class="field mt-12">
+            <label for="loginPin">PIN (6 Digit)<span class="req">*</span></label>
+            <input type="password" id="loginPin" class="num" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="••••••" autocomplete="off" required>
+          </div>
+          <div id="loginError" class="alert alert-danger mt-12 hidden"></div>
+          <button type="submit" id="btnDoLogin" class="btn btn-primary btn-block mt-12">Masuk</button>
+        </form>
+      </div>
+
+      <!-- Dashboard Pantau Manager -->
+      <div id="pmDashboard" class="hidden">
+        <div class="card">
+          <div class="grid grid-2" style="align-items:end;">
+            <div class="field">
+              <label for="pmTanggal">Tanggal Pantau</label>
+              <input type="date" id="pmTanggal">
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btnRefreshPantau" class="btn btn-primary">Muat Ulang</button>
+              <button type="button" id="btnLogout" class="btn btn-outline">Keluar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Ringkasan Harian -->
+        <div class="kpi-grid" style="margin-bottom:14px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Shift Masuk / Disetujui</div>
+            <div id="pmKpiProgress" class="kpi-val num">0 / 4</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Omzet</div>
+            <div id="pmKpiOmzet" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Omzet Net</div>
+            <div id="pmKpiOmzetNet" class="kpi-val num">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Selisih / Surplus</div>
+            <div id="pmKpiSurplus" class="kpi-val num zero">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">On Hand Omzet</div>
+            <div id="pmKpiOnHand" class="kpi-val num">Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Kartu 4 Shift -->
+        <div id="pmShiftCards" class="grid grid-2"></div>
+
+        <!-- Ringkasan 8 Kanal Harian -->
+        <div class="card mt-12">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Ringkasan 8 Kanal Harian</h3>
+              <div class="card-sub">Akumulasi seluruh shift aktif pada tanggal terpilih</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kanal</th>
+                  <th class="r">POS</th>
+                  <th class="r">Aktual</th>
+                  <th class="r">Selisih</th>
+                </tr>
+              </thead>
+              <tbody id="pmChannelTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Riwayat Koreksi -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Riwayat Koreksi &amp; Approval</h3>
+              <div class="card-sub">Tercatat otomatis di tab RIWAYAT_KOREKSI &amp; LOG_AUDIT</div>
+            </div>
+          </div>
+          <div id="pmHistoryWrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NAVIGASI BAWAH MOBILE (3 MENU UTAMA — tanpa LOG_PARKIR) -->
+  <nav class="bottom-nav" aria-label="Menu Mobile">
+    <button type="button" data-nav="handover" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+      <span>Handover</span>
+    </button>
+    <button type="button" data-nav="rekap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M7 14h6M7 18h4"/></svg>
+      <span>Rekap</span>
+    </button>
+    <button type="button" data-nav="pantau">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Pantau</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: RINGKASAN WHATSAPP -->
+  <div id="modalSummary" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Ringkasan Handover (WhatsApp)</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalSummary">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <pre id="waSummaryText" class="wa-preview"></pre>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="btnCopyWa" class="btn btn-primary">Salin Teks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: APPROVAL / REVISI / ARSIP (ALASAN WAJIB) -->
+  <div id="modalDecision" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="decModalTitle">Konfirmasi Aksi</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalDecision">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div id="decModalInfo" class="small text-muted"></div>
+        <div class="field mt-12">
+          <label for="decAlasan">Alasan <span id="decAlasanReq" class="req">*</span></label>
+          <textarea id="decAlasan" placeholder="Tulis alasan keputusan untuk dicatat di RIWAYAT_KOREKSI &amp; LOG_AUDIT..."></textarea>
+        </div>
+        <div id="decError" class="alert alert-danger mt-12 hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close-modal="modalDecision">Batal</button>
+        <button type="button" id="btnConfirmDecision" class="btn btn-primary">Konfirmasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KOREKSI DATA SHIFT OLEH MANAGER -->
+  <div id="modalCorrect" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="corModalTitle">Koreksi Handover</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalCorrect">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">Snapshot data lama otomatis disimpan ke <strong>RIWAYAT_KOREKSI</strong> dan aksi dicatat ke <strong>LOG_AUDIT</strong>.</div>
+        <div class="field">
+          <label for="corAlasan">Alasan Koreksi<span class="req">*</span></label>
+          <input type="text" id="corAlasan" placeholder="Wajib diisi — contoh: Koreksi nominal setelah rekonsiliasi EDC">
+        </div>
+        <div id="corFieldsWrap" class="grid grid-2 mt-12"></div>
+        <div class="field mt-12">
+          <label for="corCatatan">Catatan</label>
+          <textarea id="corCatatan"></textarea>
+        </div>
+        <div id="corError" class="alert alert-danger mt-12 hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close-modal="modalCorrect">Batal</button>
+        <button type="button" id="btnSaveCorrection" class="btn btn-warn">Simpan Koreksi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HASIL AI KOREKSI STRUK (GEMINI VISION) -->
+  <div id="modalAiResult" class="modal-backdrop">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-head">
+        <h3>Hasil AI Koreksi Struk</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalAiResult">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div id="aiMetaSummary" class="alert alert-info"></div>
+        <div id="aiCheckAlert" class="alert hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;">Pilih</th>
+                <th>Field</th>
+                <th class="r">Input Form</th>
+                <th class="r">Hasil AI</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="aiCompareBody"></tbody>
+          </table>
+        </div>
+        <div id="aiCatatanWrap" class="small text-muted mt-8"></div>
+        <div class="small text-muted mt-8">Selalu cocokkan kembali angka hasil AI dengan fisik struk sebelum menekan <strong>Simpan Handover</strong>.</div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close-modal="modalAiResult">Tutup</button>
+        <button type="button" id="btnAiSelectAllDiff" class="btn btn-outline btn-sm">Centang Beda/Baru</button>
+        <button type="button" id="btnApplyAi" class="btn btn-primary">Terapkan ke Form</button>
+      </div>
+    </div>
+  </div>
+<!-- MODAL: BUKTI SCREENSHOT-READY -->
+  <div id="modalReceipt" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Bukti Handover Tersimpan</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalReceipt">Tutup</button>
+      </div>
+      <div class="modal-body" id="receiptBody" style="font-size:13px;"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalReceipt">Tutup</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btnShowSummary').click(); document.getElementById('modalReceipt').classList.remove('open');">Buka Teks WA</button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
