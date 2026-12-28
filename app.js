@@ -99,9 +99,11 @@ const DAFTAR_KASIR_CADANGAN = [
     document.addEventListener('input', function (e) {
       if (e.target && e.target.classList && e.target.classList.contains('input-money')) {
         formatInputMoney(e.target);
+        if (e.target.classList.contains('ho-enter')) {
+          recalcHandover();
+        }
       }
     });
-  }
 
   function getTodayLocalIso() {
     if (state.bootstrap && state.bootstrap.todayIso) return state.bootstrap.todayIso;
@@ -305,7 +307,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxNVHEnued595--wN6XnZ7K
     // Auto-hitung real-time & Enter-to-next
     const allMoneyInputs = Array.from(document.querySelectorAll('#view-handover .ho-enter'));
     allMoneyInputs.forEach(function (inp, idx) {
-      inp.addEventListener('input', recalcHandover);
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
